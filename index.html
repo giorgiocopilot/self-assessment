@@ -130,6 +130,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;padding
 .method p,.method li{font-size:var(--text-xs);color:var(--color-text-muted);}
 .method ul{padding-left:1.1rem;margin-top:.4rem;}
 footer{text-align:center;color:var(--color-text-faint);font-size:var(--text-xs);margin-top:2rem;}
+footer .site-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-bottom:.25rem;color:var(--color-primary);font-weight:600;font-size:var(--text-sm);text-decoration:none;}
+footer .site-link:hover{text-decoration:underline;}
+footer .site-note{display:block;padding-bottom:1rem;}
 </style>
 </head>
 <body>
@@ -224,7 +227,10 @@ footer{text-align:center;color:var(--color-text-faint);font-size:var(--text-xs);
   </div>
 </main>
 
-<footer>Built for informational purposes · Not affiliated with Microsoft Corporation</footer>
+<footer>
+  <a class="site-link" href="https://copilotadoption.uk" target="_blank" rel="noopener">Visit our main site: copilotadoption.uk</a>
+  <span class="site-note">Built for informational purposes · Not affiliated with Microsoft Corporation</span>
+</footer>
 
 <script>
 (function(){
