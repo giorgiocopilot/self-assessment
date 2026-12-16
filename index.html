@@ -145,7 +145,7 @@ footer{text-align:center;color:var(--color-text-faint);font-size:var(--text-xs);
 
 <div class="progress-wrap">
   <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-  <div class="progress-label"><span id="progressStep">Step 0 of 13</span><span id="progressTime">~5 min left</span></div>
+  <div class="progress-label"><span id="progressStep">Step 0 of 12</span><span id="progressTime">~5 min left</span></div>
 </div>
 
 <main class="app">
@@ -154,9 +154,9 @@ footer{text-align:center;color:var(--color-text-faint);font-size:var(--text-xs);
       <div class="card hero">
         <span class="badge">5 min · No login required</span>
         <h1>Microsoft 365 Copilot Readiness &amp; ROI Assessment</h1>
-        <p>Answer 13 quick questions about your organization to receive an estimate of assisted work hours, the economic value of those hours for your CFO, the recommended Adoption &amp; Change Manager effort, and a free personalized 90-day plan.</p>
+        <p>Answer 12 quick questions about your organization to receive an estimate of assisted work hours, the economic value of those hours for your CFO, the recommended Adoption &amp; Change Manager effort, and a free personalized 90-day plan.</p>
         <div class="stat-row">
-          <div class="stat-chip"><b>13</b>Questions, one per screen</div>
+          <div class="stat-chip"><b>12</b>Questions, one per screen</div>
           <div class="stat-chip"><b>CFO-ready</b>Hours + economic value output</div>
           <div class="stat-chip"><b>Free</b>Expert review + 90-day plan</div>
         </div>
@@ -212,11 +212,12 @@ footer{text-align:center;color:var(--color-text-faint);font-size:var(--text-xs);
         <div class="cta-box">
           <h3>Get your free expert review + personalized 90-day plan</h3>
           <p>Click below to open your email app with your results pre-filled, addressed to <strong>george@copilotadoption.uk</strong>. Just hit send.</p>
-          <button class="btn btn-primary btn-full" id="ctaEmailBtn">Email My Results for a Free 90-Day Plan</button>
+          <button class="btn btn-primary btn-full" id="ctaEmailBtn" type="button">Email My Results for a Free 90-Day Plan</button>
+          <div id="mailFallback" style="margin-top:.75rem;font-size:var(--text-xs);color:var(--color-text-muted);display:none;"></div>
         </div>
 
         <div class="nav-row">
-          <button class="btn btn-ghost btn-full" id="restartBtn">Retake Assessment</button>
+          <button class="btn btn-ghost btn-full" id="restartBtn" type="button">Retake Assessment</button>
         </div>
       </div>
     </section>
@@ -264,12 +265,12 @@ const questions = [
     ]},
   {key:'hourlyCost', kicker:'Economics (CFO view)', title:'What is the average fully loaded hourly cost per licensed employee (salary + benefits + overheads)?',
     type:'choice', options:[
-      {label:'Under GBP 25 / hour', value:20},
-      {label:'GBP 25 – 40 / hour', value:32},
-      {label:'GBP 41 – 60 / hour', value:50},
-      {label:'GBP 61 – 90 / hour', value:75},
-      {label:'Over GBP 90 / hour', value:105},
-      {label:'Prefer not to say (use GBP 40 as default)', value:40}
+      {label:'Under USD 25 / hour', value:20},
+      {label:'USD 25 – 40 / hour', value:32},
+      {label:'USD 41 – 60 / hour', value:50},
+      {label:'USD 61 – 90 / hour', value:75},
+      {label:'Over USD 90 / hour', value:105},
+      {label:'Prefer not to say (use USD 40 as default)', value:40}
     ]},
   {key:'routineShare', kicker:'Work Profile', title:'On average, what share of a typical workweek do your licensed employees spend on routine digital tasks (email, meetings, documents, reporting, presentations)?',
     type:'choice', options:[
@@ -334,9 +335,7 @@ const questions = [
       {label:'3 – 6 months', value:1.15},
       {label:'6 – 12 months', value:1},
       {label:'12+ months / not yet planned', value:0.85}
-    ]},
-  {key:'email', kicker:'Almost done', title:'Enter your work email so we can address your report (optional but recommended):',
-    type:'text', placeholder:'you@company.com'}
+    ]}
 ];
 
 const answers = {};
@@ -346,16 +345,12 @@ questions.forEach((q, idx)=>{
   block.className='q-block';
   block.dataset.q = idx+1;
   let inner = `<div class="card"><div class="q-kicker">${q.kicker}</div><h2 class="q-title">${q.title}</h2>`;
-  if(q.type==='choice'){
-    inner += `<div class="options" role="radiogroup" aria-label="${q.title}">`;
-    q.options.forEach((o)=>{
-      inner += `<button class="opt" type="button" role="radio" aria-checked="false" data-key="${q.key}" data-value="${o.value}" data-label="${o.label}"><span class="dot"></span><span class="opt-text">${o.label}</span></button>`;
-    });
-    inner += `</div>`;
-  } else if(q.type==='text'){
-    inner += `<input type="email" id="emailInput" placeholder="${q.placeholder}" style="width:100%;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface-2);font-size:var(--text-sm);min-height:44px;">`;
-  }
-  inner += `<div class="nav-row"><button class="btn btn-ghost" id="back-${idx}">Back</button><button class="btn btn-primary" id="next-${idx}" ${q.type==='choice'?'disabled':''}>Continue</button></div></div>`;
+  inner += `<div class="options" role="radiogroup" aria-label="${q.title}">`;
+  q.options.forEach((o)=>{
+    inner += `<button class="opt" type="button" role="radio" aria-checked="false" data-key="${q.key}" data-value="${o.value}" data-label="${o.label}"><span class="dot"></span><span class="opt-text">${o.label}</span></button>`;
+  });
+  inner += `</div>`;
+  inner += `<div class="nav-row"><button class="btn btn-ghost" type="button" id="back-${idx}">Back</button><button class="btn btn-primary" type="button" id="next-${idx}" disabled>Continue</button></div></div>`;
   block.innerHTML = inner;
   mount.appendChild(block);
 });
@@ -392,23 +387,16 @@ questions.forEach((q, idx)=>{
   const nextBtn = document.getElementById(`next-${idx}`);
   const backBtn = document.getElementById(`back-${idx}`);
   backBtn.addEventListener('click',()=>goTo(idx));
-  nextBtn.addEventListener('click',()=>{
-    if(q.type==='text'){
-      answers[q.key] = document.getElementById('emailInput').value.trim();
-    }
-    goTo(idx+2);
-  });
-  if(q.type==='choice'){
-    block.querySelectorAll('.opt').forEach(opt=>{
-      opt.addEventListener('click',()=>{
-        block.querySelectorAll('.opt').forEach(o=>{o.classList.remove('selected');o.setAttribute('aria-checked','false');});
-        opt.classList.add('selected'); opt.setAttribute('aria-checked','true');
-        answers[q.key] = parseFloat(opt.dataset.value);
-        answers[q.key+'Label'] = opt.dataset.label;
-        nextBtn.disabled = false;
-      });
+  nextBtn.addEventListener('click',()=>goTo(idx+2));
+  block.querySelectorAll('.opt').forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      block.querySelectorAll('.opt').forEach(o=>{o.classList.remove('selected');o.setAttribute('aria-checked','false');});
+      opt.classList.add('selected'); opt.setAttribute('aria-checked','true');
+      answers[q.key] = parseFloat(opt.dataset.value);
+      answers[q.key+'Label'] = opt.dataset.label;
+      nextBtn.disabled = false;
     });
-  }
+  });
 });
 
 const ANNUAL_WORK_HOURS = 1920; // 40 hrs x 48 weeks
@@ -453,7 +441,7 @@ function computeResults(){
   document.getElementById('zoneDesc').textContent = zoneDesc;
   document.getElementById('metricScore').textContent = readinessScore+' / 100';
   document.getElementById('metricHours').textContent = assistedHours.toLocaleString()+' hrs/yr';
-  document.getElementById('metricValue').textContent = 'GBP '+economicValue.toLocaleString()+' / yr';
+  document.getElementById('metricValue').textContent = 'USD '+economicValue.toLocaleString()+' / yr';
   document.getElementById('metricCM').textContent = cmHours.toLocaleString()+' hrs';
 
   // Readiness score color logic: below 60 -> red warning
@@ -476,38 +464,57 @@ function computeResults(){
 
 document.getElementById('ctaEmailBtn').addEventListener('click',()=>{
   const r = window.__results || {};
-  const subject = encodeURIComponent('Free Copilot Readiness Review Request - '+ (r.zone||'') +' Zone');
-  const bodyLines = [
-    'Hello,',
+  const to = 'george@copilotadoption.uk';
+  const subject = 'Free Copilot Readiness Review Request';
+  const fmt = n => (typeof n === 'number') ? n.toLocaleString('en-US') : 'N/A';
+  const body = [
+    'Hello George,',
     '',
-    'I completed the Microsoft 365 Copilot Readiness & ROI Assessment and would like a free expert review and a personalized 90-day plan.',
+    'Please send me my free expert review and 90 day plan.',
     '',
-    '--- MY RESULTS ---',
-    'Industry: ' + (r.industryLabel||'N/A'),
-    'Licensed employees: ' + (r.sizeLabel||'N/A'),
-    'Readiness Zone: ' + (r.zone||'N/A'),
-    'Readiness Score: ' + (r.readinessScore!=null? r.readinessScore+'/100':'N/A'),
-    'Estimated Assisted Work Hours per Year: ' + (r.assistedHours!=null? r.assistedHours.toLocaleString()+' hrs/yr':'N/A'),
-    'Estimated Economic Value per Year: ' + (r.economicValue!=null? 'GBP '+r.economicValue.toLocaleString():'N/A'),
-    'Recommended Change Manager Hours: ' + (r.cmHours!=null? r.cmHours.toLocaleString()+' hrs':'N/A'),
-    'Expected adoption rate assumption: ' + (r.adoptionRate? Math.round(r.adoptionRate*100)+'%':'N/A'),
-    '',
-    'Please reach out with next steps.',
-    '',
-    'Thank you.'
-  ];
-  const body = encodeURIComponent(bodyLines.join('\n'));
-  window.location.href = `mailto:george@copilotadoption.uk?subject=${subject}&body=${body}`;
+    'MY RESULTS',
+    'Zone: ' + (r.zone || 'N/A'),
+    'Readiness score: ' + (r.readinessScore ?? 'N/A') + ' / 100',
+    'Assisted work hours per year: ' + fmt(r.assistedHours),
+    'Economic value per year: USD ' + fmt(r.economicValue),
+    'Change manager hours: ' + fmt(r.cmHours),
+    'Licensed users: ' + fmt(r.users),
+    'Industry: ' + (answers.industryLabel || 'N/A'),
+    'Company size: ' + (answers.sizeLabel || 'N/A')
+  ].join('\r\n');
+
+  const q = '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  const mailto = 'mailto:' + to + q;
+
+  const a = document.createElement('a');
+  a.href = mailto;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  const gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  const outlook = 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(to) + '&subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  const fb = document.getElementById('mailFallback');
+  fb.style.display = 'block';
+  fb.innerHTML = 'Email app did not open? <a href="' + gmail + '" target="_blank" rel="noopener">Gmail</a> · <a href="' + outlook + '" target="_blank" rel="noopener">Outlook web</a> · <a href="#" id="copyMail">Copy text</a>';
+  document.getElementById('copyMail').addEventListener('click',(e)=>{
+    e.preventDefault();
+    const txt = 'To: ' + to + '\nSubject: ' + subject + '\n\n' + body.replace(/\r\n/g,'\n');
+    if(navigator.clipboard){ navigator.clipboard.writeText(txt); }
+    e.target.textContent = 'Copied';
+  });
 });
 
 document.getElementById('restartBtn').addEventListener('click',()=>{
   Object.keys(answers).forEach(k=>delete answers[k]);
   document.querySelectorAll('.opt.selected').forEach(o=>{o.classList.remove('selected');o.setAttribute('aria-checked','false');});
-  document.querySelectorAll('[id^="next-"]').forEach((b,i)=>{ if(questions[i] && questions[i].type==='choice') b.disabled = true; });
+  questions.forEach((q,idx)=>{ document.getElementById('next-'+idx).disabled = true; });
+  const fb = document.getElementById('mailFallback');
+  fb.style.display = 'none'; fb.innerHTML = '';
+  window.__results = null;
   goTo(0);
 });
-
-goTo(0);
 </script>
 </body>
 </html>
